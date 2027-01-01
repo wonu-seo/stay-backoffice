@@ -7,6 +7,7 @@ import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
 
 import com.staybackoffice.common.InvalidRequestException;
+import com.staybackoffice.common.NotFoundException;
 import com.staybackoffice.property.RoomStockService;
 import com.staybackoffice.property.RoomType;
 import com.staybackoffice.property.RoomTypeService;
@@ -46,6 +47,11 @@ public class BookingService {
 		roomStockService.deduct(roomTypeId, checkIn, checkOut);
 		long amount = roomType.getPrice() * ChronoUnit.DAYS.between(checkIn, checkOut);
 		return insertWithUniqueNumber(roomType, guestName, checkIn, checkOut, amount, now);
+	}
+
+	public Booking getBooking(String bookingNumber) {
+		return bookingMapper.findByBookingNumber(bookingNumber)
+			.orElseThrow(() -> new NotFoundException("booking not found"));
 	}
 
 	private void requireValidPeriod(LocalDate today, LocalDate checkIn, LocalDate checkOut) {

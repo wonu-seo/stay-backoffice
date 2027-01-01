@@ -188,6 +188,13 @@ class AuthenticationTest {
 		mockMvc.perform(get("/probe")).andExpect(status().isForbidden());
 	}
 
+	@Test
+	void allowsOnlyReadingScreens() throws Exception {
+		mockMvc.perform(get("/screen/booking.html")).andExpect(status().isOk());
+		mockMvc.perform(get("/screen/admin.html")).andExpect(status().isOk());
+		mockMvc.perform(post("/screen/admin.html")).andExpect(status().isForbidden());
+	}
+
 	private ResultActions login(String loginId, String password) throws Exception {
 		return mockMvc.perform(post("/admin/login").contentType(MediaType.APPLICATION_JSON)
 			.content(loginBody(loginId, password)));

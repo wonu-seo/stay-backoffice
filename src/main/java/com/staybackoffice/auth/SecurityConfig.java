@@ -75,6 +75,8 @@ public class SecurityConfig {
 		return stateless(http)
 			.authorizeHttpRequests(requests -> requests.dispatcherTypeMatchers(DispatcherType.ERROR)
 				.permitAll()
+				.requestMatchers(HttpMethod.GET, "/screen/**")
+				.permitAll()
 				.anyRequest()
 				.denyAll())
 			.build();

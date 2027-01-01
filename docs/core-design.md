@@ -26,6 +26,7 @@
 | 예약 검색 기간 | 체크인 날짜 | [기록](records/21-design-search-period.md) |
 | 엑셀 파일 생성 | 전체를 메모리에서 만든다 (POI `XSSF`) | [기록](records/21-design-excel-writer.md) |
 | 검색 조건 | 모두 선택 | [기록](records/21-design-optional-conditions.md) |
+| API 점검 화면 | 앱이 제공하는 정적 HTML, 배포한 서버에서도 연다 | [기록](records/23-design-test-screen.md) |
 | Epic | 3개 | 이 문서 8장 |
 
 ## 2. 테이블
@@ -83,6 +84,7 @@
 | F2 | `PUT /admin/room-types/{id}/stocks` | 숙소 관리자 |
 | F3 | `POST /api/bookings` | 예약 API |
 | F4 | `POST /api/bookings/{bookingNumber}/payments` | 예약 API |
+| 예약 조회 | `GET /api/bookings/{bookingNumber}` | 예약 API |
 | F5 | 없음 (스케줄러) | 시스템 |
 | F6 | `POST /api/bookings/{bookingNumber}/cancel`, `POST /admin/bookings/{bookingNumber}/cancel` | 예약 API, 관리자 |
 | F7 | `GET /admin/bookings` | 관리자 |
@@ -92,6 +94,7 @@
 
 - `/admin/**`: JWT 접근 토큰. 만료 30분, 재발급 토큰은 두지 않는다.
 - `/api/**`: 고정 API 키.
+- `/screen/**`: 점검 화면 파일. 읽기(`GET`)만 인증 없이 연다.
 - 숙소 관리자의 요청은 대상이 자기 숙소인지 서버에서 매번 확인한다. ([기록](records/13-design-own-property-check.md)) 역할과 담당 숙소는 토큰에 담지 않고 요청마다 DB에서 읽는다. ([기록](records/11-design-admin-lookup.md))
 - JWT 서명 키와 API 키는 환경 변수로 넣고 저장소에 올리지 않는다. 비밀번호는 해시로 저장한다.
 

@@ -4,7 +4,9 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.doReturn;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 import java.sql.SQLIntegrityConstraintViolationException;
@@ -232,6 +234,37 @@ class BookingTest {
 
 		assertThat(remaining()).containsExactly(4);
 		assertThat(bookingStatus(booking)).isEqualTo(BookingStatus.CONFIRMED);
+	}
+
+	@Test
+	void showsCurrentBookingByNumber() throws Exception {
+		setStocks(0, 1, 5);
+		Booking booking = createBooking(0, 2);
+
+		requestDetail(booking.getBookingNumber()).andExpect(status().isOk())
+			.andExpect(jsonPath("$.bookingNumber").value(booking.getBookingNumber()))
+			.andExpect(jsonPath("$.roomTypeId").value(roomTypeId))
+			.andExpect(jsonPath("$.guestName").value("홍길동"))
+			.andExpect(jsonPath("$.checkIn").value(today.toString()))
+			.andExpect(jsonPath("$.checkOut").value(today.plusDays(2).toString()))
+			.andExpect(jsonPath("$.status").value("PENDING"))
+			.andExpect(jsonPath("$.amount").value(200_000))
+			.andExpect(jsonPath("$.expiresAt").isNotEmpty())
+			.andExpect(jsonPath("$.id").doesNotExist());
+
+		bookingMapper.updateStatus(booking.getId(), BookingStatus.CONFIRMED);
+
+		requestDetail(booking.getBookingNumber()).andExpect(jsonPath("$.status").value("CONFIRMED"));
+	}
+
+	@Test
+	void rejectsDetailOfUnknownBookingAndMissingApiKey() throws Exception {
+		requestDetail("20000101-AAAAAA").andExpect(status().isNotFound());
+		mockMvc.perform(get("/api/bookings/20000101-AAAAAA")).andExpect(status().isUnauthorized());
+	}
+
+	private ResultActions requestDetail(String bookingNumber) throws Exception {
+		return mockMvc.perform(get("/api/bookings/" + bookingNumber).header("X-API-Key", apiKey));
 	}
 
 	private Booking createBooking(int checkInOffset, int checkOutOffset) throws Exception {
