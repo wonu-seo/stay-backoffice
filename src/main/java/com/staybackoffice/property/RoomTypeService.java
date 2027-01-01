@@ -36,10 +36,13 @@ public class RoomTypeService {
 		roomTypeMapper.update(roomTypeId, name, price);
 	}
 
-	void requireAccessibleRoomType(AdminPrincipal admin, long roomTypeId) {
-		RoomType roomType = roomTypeMapper.findById(roomTypeId)
+	public RoomType getRoomType(long roomTypeId) {
+		return roomTypeMapper.findById(roomTypeId)
 			.orElseThrow(() -> new NotFoundException("room type not found"));
-		admin.requireAccessTo(roomType.getPropertyId());
+	}
+
+	void requireAccessibleRoomType(AdminPrincipal admin, long roomTypeId) {
+		admin.requireAccessTo(getRoomType(roomTypeId).getPropertyId());
 	}
 
 }
