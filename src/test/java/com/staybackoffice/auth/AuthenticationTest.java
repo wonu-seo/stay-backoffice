@@ -11,6 +11,7 @@ import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDateTime;
+import java.util.List;
 
 import javax.crypto.spec.SecretKeySpec;
 
@@ -104,7 +105,7 @@ class AuthenticationTest {
 		Jwt jwt = jwtDecoder.decode(validToken());
 		assertThat(jwt.getSubject()).isEqualTo(String.valueOf(manager.getId()));
 		assertThat(Duration.between(jwt.getIssuedAt(), jwt.getExpiresAt())).isEqualTo(Duration.ofMinutes(30));
-		assertThat(jwt.getClaims()).containsOnlyKeys("sub", "iat", "exp");
+		assertThat(jwt.getClaims()).containsOnlyKeys("sub", "aud", "iat", "exp");
 	}
 
 	@Test
@@ -177,6 +178,12 @@ class AuthenticationTest {
 	}
 
 	@Test
+	void doesNotAcceptCustomerTokenWithSameIdForAdmin() throws Exception {
+		requestAdmin(accessTokenIssuer.issueForCustomer(manager.getId()).accessToken())
+			.andExpect(status().isUnauthorized());
+	}
+
+	@Test
 	void doesNotAcceptApiKeyForAdmin() throws Exception {
 		mockMvc.perform(get("/admin/probe").header("X-API-Key", authProperties.apiKey()))
 			.andExpect(status().isUnauthorized());
@@ -209,7 +216,7 @@ class AuthenticationTest {
 	}
 
 	private String validToken() {
-		return accessTokenIssuer.issue(manager.getId()).accessToken();
+		return accessTokenIssuer.issueForAdmin(manager.getId()).accessToken();
 	}
 
 	private String expiredToken() {
@@ -227,7 +234,11 @@ class AuthenticationTest {
 
 	private String tokenWithoutSubject() {
 		Instant now = Instant.now();
-		JwtClaimsSet claims = JwtClaimsSet.builder().issuedAt(now).expiresAt(now.plusSeconds(1800)).build();
+		JwtClaimsSet claims = JwtClaimsSet.builder()
+			.audience(List.of("ADMIN"))
+			.issuedAt(now)
+			.expiresAt(now.plusSeconds(1800))
+			.build();
 		return jwtEncoder
 			.encode(JwtEncoderParameters.from(JwsHeader.with(MacAlgorithm.HS256).build(), claims))
 			.getTokenValue();
@@ -236,6 +247,7 @@ class AuthenticationTest {
 	private String encode(JwtEncoder encoder, Instant issuedAt, Instant expiresAt) {
 		JwtClaimsSet claims = JwtClaimsSet.builder()
 			.subject(String.valueOf(manager.getId()))
+			.audience(List.of("ADMIN"))
 			.issuedAt(issuedAt)
 			.expiresAt(expiresAt)
 			.build();

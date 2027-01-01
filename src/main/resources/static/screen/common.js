@@ -23,6 +23,45 @@ export async function request(method, path, headers, body) {
 	}
 }
 
+export function createSession(name, loginPath, onLogout) {
+	const tokenKey = `${name}Token`;
+	const loginIdKey = `${name}LoginId`;
+	const isLoggedIn = () => sessionStorage.getItem(tokenKey) !== null;
+
+	function showState() {
+		document.getElementById('login-state').textContent =
+			isLoggedIn() ? `${sessionStorage.getItem(loginIdKey)} 로그인 중 (30분 뒤 만료)` : '로그인 필요';
+	}
+
+	function logout() {
+		sessionStorage.removeItem(tokenKey);
+		sessionStorage.removeItem(loginIdKey);
+		onLogout();
+		showState();
+	}
+
+	async function login({ loginId, password }) {
+		logout();
+		const { ok, data } = await request('POST', loginPath, {}, { loginId, password });
+		if (ok) {
+			sessionStorage.setItem(tokenKey, data.accessToken);
+			sessionStorage.setItem(loginIdKey, loginId);
+			document.getElementById('password').value = '';
+		}
+		showState();
+		return ok;
+	}
+
+	function call(method, path, body) {
+		const token = sessionStorage.getItem(tokenKey);
+		return request(method, path, token ? { Authorization: `Bearer ${token}` } : {}, body);
+	}
+
+	document.getElementById('logout').addEventListener('click', logout);
+	showState();
+	return { call, isLoggedIn, login };
+}
+
 export function onSubmit(formId, handler) {
 	const form = document.getElementById(formId);
 	form.addEventListener('submit', async event => {

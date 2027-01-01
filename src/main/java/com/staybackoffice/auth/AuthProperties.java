@@ -8,7 +8,7 @@ import org.springframework.util.StringUtils;
 
 @ConfigurationProperties("auth")
 public record AuthProperties(String jwtSecret, String apiKey, String initialOperatorLoginId,
-		String initialOperatorPassword) {
+		String initialOperatorPassword, String initialCustomerLoginId, String initialCustomerPassword) {
 
 	private static final int MIN_JWT_SECRET_BYTES = 32;
 

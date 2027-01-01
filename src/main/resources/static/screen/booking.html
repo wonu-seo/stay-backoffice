@@ -12,38 +12,43 @@
 <h1>사용자 예약 점검</h1>
 
 <section>
-	<h2>API 키</h2>
-	<form id="key-form">
-		<label>.env의 API_KEY<input name="apiKey" id="api-key" type="password" autocomplete="off" required></label>
-		<button type="submit">적용</button>
-		<span id="key-state"></span>
+	<h2>로그인</h2>
+	<form id="login-form">
+		<label>아이디<input name="loginId" autocomplete="username" required></label>
+		<label>비밀번호<input name="password" id="password" type="password" autocomplete="current-password" required></label>
+		<button type="submit">로그인</button>
+		<button type="button" id="logout">로그아웃</button>
+		<span id="login-state"></span>
 	</form>
 </section>
 
 <section>
-	<h2>예약하기</h2>
-	<form id="booking-form">
-		<label>객실 타입 번호<input name="roomTypeId" data-fill="roomTypeId" type="number" min="1" required></label>
-		<label>예약자 이름<input name="guestName" value="홍길동" maxlength="100" required></label>
+	<h2>예약 가능한 객실</h2>
+	<form id="room-form">
 		<label>체크인<input name="checkIn" id="check-in" type="date" required></label>
 		<label>체크아웃<input name="checkOut" id="check-out" type="date" required></label>
-		<button type="submit">예약</button>
-	</form>
-</section>
-
-<section>
-	<h2>예약 내역</h2>
-	<form id="find-form">
-		<label>예약 번호<input name="bookingNumber" placeholder="20270101-7K3F9Q" required></label>
-		<button type="submit">내역에 추가</button>
-		<button type="button" id="refresh">전체 새로고침</button>
+		<label>예약자 이름<input name="guestName" id="guest-name" value="홍길동" maxlength="100" required></label>
+		<button type="submit">객실 찾기</button>
 	</form>
 	<div class="scroll">
 		<table>
-			<thead><tr><th>예약 번호</th><th>상태</th><th>객실 타입</th><th>예약자</th><th>체크인</th><th>체크아웃</th><th>금액</th><th>결제 기한</th><th></th></tr></thead>
+			<thead><tr><th>숙소</th><th>객실 타입</th><th>1박 가격</th><th>남은 수량</th><th></th></tr></thead>
+			<tbody id="rooms"></tbody>
+		</table>
+	</div>
+	<p id="room-state">날짜를 고르고 객실을 찾으세요. 최근 등록한 객실부터 최대 100개까지 나옵니다.</p>
+</section>
+
+<section>
+	<h2>내 예약 내역</h2>
+	<button type="button" id="refresh">새로고침</button>
+	<div class="scroll">
+		<table>
+			<thead><tr><th>예약 번호</th><th>상태</th><th>숙소</th><th>객실 타입</th><th>예약자</th><th>체크인</th><th>체크아웃</th><th>금액</th><th>결제 기한</th><th></th></tr></thead>
 			<tbody id="bookings"></tbody>
 		</table>
 	</div>
+	<p>최근 예약부터 최대 100건까지 나옵니다.</p>
 </section>
 
 <section>

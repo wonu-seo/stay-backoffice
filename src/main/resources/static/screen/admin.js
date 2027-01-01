@@ -1,30 +1,12 @@
-import { button, dateTime, fill, onSubmit, request, row, setDate, statusName, won } from './common.js';
+import { button, createSession, dateTime, fill, onSubmit, row, setDate, statusName, won } from './common.js';
 
-const TOKEN = 'accessToken';
-const LOGIN_ID = 'loginId';
+const { call, login } = createSession('admin', '/admin/login', clearResult);
 let condition = {};
 let page = 1;
-
-const call = (method, path, body) => {
-	const token = sessionStorage.getItem(TOKEN);
-	return request(method, path, token ? { Authorization: `Bearer ${token}` } : {}, body);
-};
 
 function remember(name, value) {
 	localStorage.setItem(name, value);
 	fill(name, value);
-}
-
-function showLoginState() {
-	const loginId = sessionStorage.getItem(LOGIN_ID);
-	document.getElementById('login-state').textContent = loginId ? `${loginId} 로그인 중 (30분 뒤 만료)` : '로그인 필요';
-}
-
-function logout() {
-	sessionStorage.removeItem(TOKEN);
-	sessionStorage.removeItem(LOGIN_ID);
-	clearResult();
-	showLoginState();
 }
 
 function clearResult() {
@@ -77,16 +59,7 @@ async function download() {
 	setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 }
 
-onSubmit('login-form', async ({ loginId, password }) => {
-	logout();
-	const { ok, data } = await request('POST', '/admin/login', {}, { loginId, password });
-	if (ok) {
-		sessionStorage.setItem(TOKEN, data.accessToken);
-		sessionStorage.setItem(LOGIN_ID, loginId);
-		document.getElementById('password').value = '';
-	}
-	showLoginState();
-});
+onSubmit('login-form', login);
 
 onSubmit('property-create-form', async ({ name }) => {
 	const { ok, data } = await call('POST', '/admin/properties', { name });
@@ -120,7 +93,6 @@ onSubmit('search-form', (form, submitter) => {
 	return submitter.value === 'download' ? download() : search();
 });
 
-document.getElementById('logout').addEventListener('click', logout);
 document.getElementById('previous').addEventListener('click', () => {
 	page--;
 	search();
@@ -134,4 +106,3 @@ setDate('stock-start', 0);
 setDate('stock-end', 30);
 fill('propertyId', localStorage.getItem('propertyId') ?? '');
 fill('roomTypeId', localStorage.getItem('roomTypeId') ?? '');
-showLoginState();

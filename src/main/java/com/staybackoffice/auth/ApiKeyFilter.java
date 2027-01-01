@@ -32,7 +32,7 @@ class ApiKeyFilter extends OncePerRequestFilter {
 		String requestKey = request.getHeader(HEADER);
 		if (requestKey != null && MessageDigest.isEqual(apiKey, requestKey.getBytes(StandardCharsets.UTF_8))) {
 			SecurityContext context = SecurityContextHolder.createEmptyContext();
-			context.setAuthentication(new PreAuthenticatedAuthenticationToken("booking-api", null,
+			context.setAuthentication(new PreAuthenticatedAuthenticationToken(ApiCaller.system(), null,
 					AuthorityUtils.createAuthorityList("ROLE_API")));
 			SecurityContextHolder.setContext(context);
 		}

@@ -282,7 +282,7 @@ class PropertyManagementTest {
 	private String insertAdmin(String loginId, AdminRole role, Long propertyId) {
 		AdminUser admin = new AdminUser(PREFIX + loginId, "unused", role, propertyId);
 		adminUserMapper.insert(admin);
-		return accessTokenIssuer.issue(admin.getId()).accessToken();
+		return accessTokenIssuer.issueForAdmin(admin.getId()).accessToken();
 	}
 
 	private void bookRooms(LocalDate stayDate, int quantity) {

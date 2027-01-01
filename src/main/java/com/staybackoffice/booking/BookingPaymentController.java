@@ -1,6 +1,7 @@
 package com.staybackoffice.booking;
 
 import com.staybackoffice.auth.AdminPrincipal;
+import com.staybackoffice.auth.ApiCaller;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -20,14 +21,14 @@ public class BookingPaymentController {
 
 	@PostMapping("/api/bookings/{bookingNumber}/payments")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
-	public void pay(@PathVariable String bookingNumber) {
-		bookingPaymentService.pay(bookingNumber);
+	public void pay(@AuthenticationPrincipal ApiCaller caller, @PathVariable String bookingNumber) {
+		bookingPaymentService.pay(caller, bookingNumber);
 	}
 
 	@PostMapping("/api/bookings/{bookingNumber}/cancel")
 	@ResponseStatus(HttpStatus.NO_CONTENT)
-	public void cancel(@PathVariable String bookingNumber) {
-		bookingPaymentService.cancel(bookingNumber);
+	public void cancel(@AuthenticationPrincipal ApiCaller caller, @PathVariable String bookingNumber) {
+		bookingPaymentService.cancel(caller, bookingNumber);
 	}
 
 	@PostMapping("/admin/bookings/{bookingNumber}/cancel")

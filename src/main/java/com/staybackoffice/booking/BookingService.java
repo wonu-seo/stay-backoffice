@@ -5,9 +5,11 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.temporal.ChronoUnit;
+import java.util.List;
 
+import com.staybackoffice.auth.ApiCaller;
 import com.staybackoffice.common.InvalidRequestException;
-import com.staybackoffice.common.NotFoundException;
+import com.staybackoffice.property.AvailableRoomType;
 import com.staybackoffice.property.RoomStockService;
 import com.staybackoffice.property.RoomType;
 import com.staybackoffice.property.RoomTypeService;
@@ -23,6 +25,7 @@ public class BookingService {
 	private static final int MAX_NIGHTS = 30;
 	private static final int MAX_DAYS_AHEAD = 365;
 	private static final int MAX_NUMBER_ATTEMPTS = 3;
+	private static final int MAX_LIST_SIZE = 100;
 
 	private final RoomTypeService roomTypeService;
 	private final RoomStockService roomStockService;
@@ -40,18 +43,23 @@ public class BookingService {
 	}
 
 	@Transactional
-	public Booking create(long roomTypeId, String guestName, LocalDate checkIn, LocalDate checkOut) {
+	public Booking create(ApiCaller caller, long roomTypeId, String guestName, LocalDate checkIn,
+			LocalDate checkOut) {
 		LocalDateTime now = LocalDateTime.now(clock).truncatedTo(ChronoUnit.MICROS);
 		requireValidPeriod(now.toLocalDate(), checkIn, checkOut);
 		RoomType roomType = roomTypeService.getRoomType(roomTypeId);
 		roomStockService.deduct(roomTypeId, checkIn, checkOut);
 		long amount = roomType.getPrice() * ChronoUnit.DAYS.between(checkIn, checkOut);
-		return insertWithUniqueNumber(roomType, guestName, checkIn, checkOut, amount, now);
+		return insertWithUniqueNumber(caller.customerId(), roomType, guestName, checkIn, checkOut, amount, now);
 	}
 
-	public Booking getBooking(String bookingNumber) {
-		return bookingMapper.findByBookingNumber(bookingNumber)
-			.orElseThrow(() -> new NotFoundException("booking not found"));
+	public List<AvailableRoomType> findAvailable(LocalDate checkIn, LocalDate checkOut) {
+		requireValidPeriod(LocalDate.now(clock), checkIn, checkOut);
+		return roomStockService.findAvailable(checkIn, checkOut, MAX_LIST_SIZE);
+	}
+
+	public List<CustomerBooking> findByCustomer(long customerId) {
+		return bookingMapper.findByCustomerId(customerId, MAX_LIST_SIZE);
 	}
 
 	private void requireValidPeriod(LocalDate today, LocalDate checkIn, LocalDate checkOut) {
@@ -61,10 +69,10 @@ public class BookingService {
 		}
 	}
 
-	private Booking insertWithUniqueNumber(RoomType roomType, String guestName, LocalDate checkIn,
-			LocalDate checkOut, long amount, LocalDateTime now) {
+	private Booking insertWithUniqueNumber(Long customerId, RoomType roomType, String guestName,
+			LocalDate checkIn, LocalDate checkOut, long amount, LocalDateTime now) {
 		for (int attempt = 1;; attempt++) {
-			Booking booking = new Booking(bookingNumberGenerator.generate(now.toLocalDate()),
+			Booking booking = new Booking(bookingNumberGenerator.generate(now.toLocalDate()), customerId,
 					roomType.getPropertyId(), roomType.getId(), guestName, checkIn, checkOut, amount,
 					now.plus(PAYMENT_TIME_LIMIT), now);
 			try {

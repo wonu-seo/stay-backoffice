@@ -28,6 +28,8 @@ auth:
   api-key: ${API_KEY:}
   initial-operator-login-id: ${INITIAL_OPERATOR_LOGIN_ID:}
   initial-operator-password: ${INITIAL_OPERATOR_PASSWORD:}
+  initial-customer-login-id: ${INITIAL_CUSTOMER_LOGIN_ID:}
+  initial-customer-password: ${INITIAL_CUSTOMER_PASSWORD:}
 
 booking:
   expiry-cron: "0 * * * * *"

@@ -246,7 +246,7 @@ class BookingSearchTest {
 	private String insertBooking(int sequence, long ownerId, long typeId, String guestName, LocalDate checkIn,
 			BookingStatus status) {
 		String number = "20000102-SRCH0" + sequence;
-		Booking booking = new Booking(number, ownerId, typeId, guestName, checkIn, checkIn.plusDays(2), 200_000,
+		Booking booking = new Booking(number, null, ownerId, typeId, guestName, checkIn, checkIn.plusDays(2), 200_000,
 				CREATED_AT.plusMinutes(10), CREATED_AT);
 		bookingMapper.insert(booking);
 		bookingMapper.updateStatus(booking.getId(), status);
@@ -256,7 +256,7 @@ class BookingSearchTest {
 	private String insertAdmin(String loginId, AdminRole role, Long propertyId) {
 		AdminUser admin = new AdminUser(PREFIX + loginId, "unused", role, propertyId);
 		adminUserMapper.insert(admin);
-		return accessTokenIssuer.issue(admin.getId()).accessToken();
+		return accessTokenIssuer.issueForAdmin(admin.getId()).accessToken();
 	}
 
 }

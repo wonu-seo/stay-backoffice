@@ -18,6 +18,9 @@ public interface RoomStockMapper {
 	List<RoomStock> findByStayPeriod(@Param("roomTypeId") long roomTypeId, @Param("checkIn") LocalDate checkIn,
 			@Param("checkOut") LocalDate checkOut);
 
+	List<AvailableRoomType> findAvailable(@Param("checkIn") LocalDate checkIn, @Param("checkOut") LocalDate checkOut,
+			@Param("nights") long nights, @Param("limit") int limit);
+
 	void updateRemainingQuantity(@Param("roomTypeId") long roomTypeId, @Param("stayDate") LocalDate stayDate,
 			@Param("remainingQuantity") int remainingQuantity);
 

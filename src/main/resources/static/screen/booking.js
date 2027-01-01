@@ -1,96 +1,77 @@
-import { button, dateTime, fill, onSubmit, request, row, setDate, statusName, won } from './common.js';
+import { button, createSession, dateTime, onSubmit, row, setDate, statusName, won } from './common.js';
 
-const KEY = 'apiKey';
-const NUMBERS = 'bookingNumbers';
-const bookings = new Map();
+const session = createSession('customer', '/api/login', clear);
+let period = null;
 
-const call = (method, path, body) => request(method, path, { 'X-API-Key': sessionStorage.getItem(KEY) ?? '' }, body);
-const pathOf = bookingNumber => `/api/bookings/${encodeURIComponent(bookingNumber)}`;
-const savedNumbers = () => JSON.parse(localStorage.getItem(NUMBERS) ?? '[]');
-
-function saveNumbers(numbers) {
-	localStorage.setItem(NUMBERS, JSON.stringify(numbers));
+function clear() {
+	period = null;
+	document.getElementById('rooms').replaceChildren();
+	document.getElementById('bookings').replaceChildren();
 }
 
-async function load(bookingNumber) {
-	const { ok, data } = await call('GET', pathOf(bookingNumber));
+async function findRooms() {
+	const { ok, data } = await session.call('GET', `/api/room-types?${new URLSearchParams(period)}`);
+	const rooms = ok ? data : [];
+	document.getElementById('rooms').replaceChildren(...rooms.map(toRoomRow));
 	if (ok) {
-		bookings.set(bookingNumber, data);
+		document.getElementById('room-state').textContent =
+			`${period.checkIn} ~ ${period.checkOut}: 예약 가능한 객실 ${rooms.length}개 (최대 100개까지 표시)`;
 	}
-	else {
-		bookings.delete(bookingNumber);
-	}
-	render();
-	return ok;
 }
 
-async function change(bookingNumber, action) {
-	await call('POST', `${pathOf(bookingNumber)}/${action}`);
-	await load(bookingNumber);
-}
-
-async function add(bookingNumber) {
-	if (await load(bookingNumber)) {
-		saveNumbers([bookingNumber, ...savedNumbers().filter(number => number !== bookingNumber)]);
-		render();
+async function findBookings() {
+	const { ok, data } = await session.call('GET', '/api/bookings');
+	if (ok) {
+		document.getElementById('bookings').replaceChildren(...data.map(toBookingRow));
 	}
 }
 
 async function refresh() {
-	for (const bookingNumber of savedNumbers()) {
-		await load(bookingNumber);
+	if (period) {
+		await findRooms();
 	}
+	await findBookings();
 }
 
-function remove(bookingNumber) {
-	saveNumbers(savedNumbers().filter(number => number !== bookingNumber));
-	render();
+async function book(roomTypeId) {
+	const guestName = document.getElementById('guest-name').value;
+	await session.call('POST', '/api/bookings', { roomTypeId, guestName, ...period });
+	await refresh();
 }
 
-function render() {
-	document.getElementById('bookings').replaceChildren(...savedNumbers().map(toRow));
+async function change(bookingNumber, action) {
+	await session.call('POST', `/api/bookings/${encodeURIComponent(bookingNumber)}/${action}`);
+	await refresh();
 }
 
-function toRow(bookingNumber) {
-	const booking = bookings.get(bookingNumber);
-	const values = booking
-		? [statusName(booking.status), booking.roomTypeId, booking.guestName, booking.checkIn, booking.checkOut,
-			won(booking.amount), dateTime(booking.expiresAt)]
-		: ['조회 안 됨', '', '', '', '', '', ''];
-	return row([bookingNumber, ...values], [
-		button('결제', () => change(bookingNumber, 'payments')),
-		button('취소', () => change(bookingNumber, 'cancel')),
-		button('새로고침', () => load(bookingNumber)),
-		button('빼기', () => remove(bookingNumber))
+function toRoomRow(room) {
+	return row([room.propertyName, room.roomTypeName, won(room.price), room.remainingQuantity],
+		[button('예약', () => book(room.roomTypeId))]);
+}
+
+function toBookingRow(booking) {
+	return row([booking.bookingNumber, statusName(booking.status), booking.propertyName, booking.roomTypeName,
+		booking.guestName, booking.checkIn, booking.checkOut, won(booking.amount), dateTime(booking.expiresAt)], [
+		button('결제', () => change(booking.bookingNumber, 'payments')),
+		button('취소', () => change(booking.bookingNumber, 'cancel'))
 	]);
 }
 
-function showKeyState() {
-	document.getElementById('key-state').textContent = sessionStorage.getItem(KEY) ? '적용됨' : '입력 필요';
-}
-
-onSubmit('key-form', async ({ apiKey }) => {
-	sessionStorage.setItem(KEY, apiKey);
-	document.getElementById('api-key').value = '';
-	showKeyState();
-	await refresh();
-});
-
-onSubmit('booking-form', async form => {
-	const { ok, data } = await call('POST', '/api/bookings', { ...form, roomTypeId: Number(form.roomTypeId) });
-	if (ok) {
-		await add(data.bookingNumber);
+onSubmit('login-form', async form => {
+	if (await session.login(form)) {
+		await findBookings();
 	}
 });
 
-onSubmit('find-form', ({ bookingNumber }) => add(bookingNumber.trim()));
+onSubmit('room-form', ({ checkIn, checkOut }) => {
+	period = { checkIn, checkOut };
+	return findRooms();
+});
+
 document.getElementById('refresh').addEventListener('click', refresh);
 
 setDate('check-in', 0);
 setDate('check-out', 1);
-fill('roomTypeId', localStorage.getItem('roomTypeId') ?? '');
-showKeyState();
-render();
-if (sessionStorage.getItem(KEY)) {
-	refresh();
+if (session.isLoggedIn()) {
+	findBookings();
 }
