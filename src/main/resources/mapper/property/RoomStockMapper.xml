@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.staybackoffice.property.RoomStockMapper">
+
+    <insert id="upsertTotalQuantity">
+        INSERT INTO room_stock (room_type_id, stay_date, total_quantity, remaining_quantity)
+        VALUES
+        <foreach collection="stayDates" item="stayDate" separator=",">
+            (#{roomTypeId}, #{stayDate}, #{totalQuantity}, #{totalQuantity})
+        </foreach>
+        AS input
+        ON DUPLICATE KEY UPDATE
+            remaining_quantity = room_stock.remaining_quantity + input.total_quantity - room_stock.total_quantity,
+            total_quantity = input.total_quantity
+    </insert>
+
+    <select id="existsNegativeRemaining" resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1
+            FROM room_stock
+            WHERE room_type_id = #{roomTypeId}
+              AND stay_date BETWEEN #{startDate} AND #{endDate}
+              AND remaining_quantity &lt; 0
+        )
+    </select>
+
+</mapper>
