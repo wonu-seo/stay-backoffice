@@ -16,6 +16,13 @@ public interface BookingMapper {
 
 	List<Booking> findPendingExpiredAt(LocalDateTime now);
 
+	long countByCondition(@Param("condition") BookingSearchCondition condition);
+
+	List<BookingListItem> findPageByCondition(@Param("condition") BookingSearchCondition condition,
+			@Param("limit") int limit, @Param("offset") long offset);
+
+	List<BookingListItem> findAllByCondition(@Param("condition") BookingSearchCondition condition);
+
 	void updateStatus(@Param("id") long id, @Param("status") BookingStatus status);
 
 }
