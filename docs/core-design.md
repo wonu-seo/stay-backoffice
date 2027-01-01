@@ -35,6 +35,7 @@
 - `booking.property_id`는 `room_type`에서 알 수 있는 값을 중복 저장한 것이다. 숙소별 목록 검색에서 조인을 줄인다. 예약을 만들 때 서버가 `room_type`의 값을 복사한다.
 - 숙소 관리자 한 명은 숙소 하나를 관리한다. 운영자는 `property_id`가 비어 있다.
 - 최초 운영자 계정은 앱이 시작할 때 환경 변수로 만든다. ([기록](records/11-design-initial-operator.md))
+- 숙소와 숙소 관리자 계정은 운영자가 API로 만든다. ([기록](records/13-design-property-onboarding.md))
 - 금액은 원 단위 정수로 저장한다.
 - `payment`에는 예약당 한 건 제약을 두지 않는다. 중복 결제(P4)를 재현하기 위해서다.
 
@@ -66,7 +67,9 @@
 | 기능 | API | 호출 주체 |
 | --- | --- | --- |
 | 로그인 | `POST /admin/login` | 관리자 |
-| F1 | `POST /admin/properties`, `PUT /admin/properties/{id}` | 관리자 |
+| F1 | `POST /admin/properties` | 운영자 |
+| F1 | `PUT /admin/properties/{id}` | 관리자 |
+| 숙소 관리자 계정 생성 | `POST /admin/property-managers` | 운영자 |
 | F1 | `POST /admin/properties/{id}/room-types`, `PUT /admin/room-types/{id}` | 관리자 |
 | F2 | `PUT /admin/room-types/{id}/stocks` | 숙소 관리자 |
 | F3 | `POST /api/bookings` | 예약 API |
@@ -80,7 +83,7 @@
 
 - `/admin/**`: JWT 접근 토큰. 만료 30분, 재발급 토큰은 두지 않는다.
 - `/api/**`: 고정 API 키.
-- 숙소 관리자의 요청은 대상이 자기 숙소인지 서버에서 매번 확인한다. 역할과 담당 숙소는 토큰에 담지 않고 요청마다 DB에서 읽는다. ([기록](records/11-design-admin-lookup.md))
+- 숙소 관리자의 요청은 대상이 자기 숙소인지 서버에서 매번 확인한다. ([기록](records/13-design-own-property-check.md)) 역할과 담당 숙소는 토큰에 담지 않고 요청마다 DB에서 읽는다. ([기록](records/11-design-admin-lookup.md))
 - JWT 서명 키와 API 키는 환경 변수로 넣고 저장소에 올리지 않는다. 비밀번호는 해시로 저장한다.
 
 ## 5. 목록 검색과 다운로드
@@ -99,6 +102,7 @@
 
 | 기능 | 처리 흐름 |
 | --- | --- |
+| 판매 수량 설정 | 한 트랜잭션에서 기간의 재고를 한 문장으로 바꾸고, 판매 수량이 예약된 수보다 적은 날짜가 있으면 전체를 되돌린다 ([기록](records/13-design-stock-quantity-change.md)) |
 | 예약 생성 | 한 트랜잭션에서 날짜별 재고를 잠금 없이 읽고, 모두 남아 있으면 앱에서 계산한 값으로 갱신한 뒤 예약을 저장한다 |
 | 결제 | 한 트랜잭션에서 예약 상태를 확인하고 결제 서버를 호출한 뒤, 결제를 저장하고 예약을 확정으로 바꾼다 |
 | 만료 | 1분마다 만료 시각이 지난 결제 대기 예약을 찾아, 한 트랜잭션에서 상태를 바꾸고 재고를 되돌린다 |
