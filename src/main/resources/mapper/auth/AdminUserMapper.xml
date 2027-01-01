@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.staybackoffice.auth.AdminUserMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO admin_user (login_id, password_hash, role, property_id)
+        VALUES (#{loginId}, #{passwordHash}, #{role}, #{propertyId})
+    </insert>
+
+    <select id="findById" resultType="com.staybackoffice.auth.AdminUser">
+        SELECT id, login_id, password_hash, role, property_id
+        FROM admin_user
+        WHERE id = #{id}
+    </select>
+
+    <select id="findByLoginId" resultType="com.staybackoffice.auth.AdminUser">
+        SELECT id, login_id, password_hash, role, property_id
+        FROM admin_user
+        WHERE login_id = #{loginId}
+    </select>
+
+    <select id="existsByRole" resultType="boolean">
+        SELECT EXISTS (SELECT 1 FROM admin_user WHERE role = #{role})
+    </select>
+
+</mapper>

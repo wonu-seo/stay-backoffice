@@ -1,0 +1,13 @@
+package com.staybackoffice.auth;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.ResponseStatus;
+
+@ResponseStatus(HttpStatus.UNAUTHORIZED)
+public class LoginFailedException extends RuntimeException {
+
+	public LoginFailedException() {
+		super("login failed");
+	}
+
+}
