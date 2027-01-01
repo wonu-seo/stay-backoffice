@@ -26,6 +26,8 @@
 | 예약 검색 기간 | 체크인 날짜 | [기록](records/21-design-search-period.md) |
 | 엑셀 파일 생성 | 전체를 메모리에서 만든다 (POI `XSSF`) | [기록](records/21-design-excel-writer.md) |
 | 검색 조건 | 모두 선택 | [기록](records/21-design-optional-conditions.md) |
+| API 점검 화면 | 앱이 제공하는 정적 HTML, 배포한 서버에서도 연다 | [기록](records/23-design-test-screen.md) |
+| 사용자 인증 | 미리 만든 계정으로 로그인, 부하 테스트는 API 키 | [기록](records/23-design-customer-login.md) |
 | Epic | 3개 | 이 문서 8장 |
 
 ## 2. 테이블
@@ -35,13 +37,15 @@
 | `property` | `id`, `name`, `created_at` |
 | `room_type` | `id`, `property_id`, `name`, `price`, `created_at` |
 | `room_stock` | `room_type_id`, `stay_date`, `total_quantity`, `remaining_quantity` |
-| `booking` | `id`, `booking_number`, `property_id`, `room_type_id`, `guest_name`, `check_in`, `check_out`, `status`, `amount`, `expires_at`, `created_at` |
+| `booking` | `id`, `booking_number`, `customer_id`, `property_id`, `room_type_id`, `guest_name`, `check_in`, `check_out`, `status`, `amount`, `expires_at`, `created_at` |
 | `payment` | `id`, `booking_id`, `status`, `amount`, `transaction_id`, `created_at` |
 | `admin_user` | `id`, `login_id`, `password_hash`, `role`, `property_id` |
+| `customer` | `id`, `login_id`, `password_hash` |
 
 - 예약 한 건은 객실 하나다.
 - `booking.id`는 내부에서만 쓰고, 외부에는 `booking_number`만 보인다. 형식은 `20261227-7K3F9Q`처럼 예약을 만든 날짜와 무작위 6자리다. 번호가 겹치면 고유키가 막고, 서버가 다시 만든다.
 - `booking.property_id`는 `room_type`에서 알 수 있는 값을 중복 저장한 것이다. 숙소별 목록 검색에서 조인을 줄인다. 예약을 만들 때 서버가 `room_type`의 값을 복사한다.
+- `booking.customer_id`는 예약한 사용자다. API 키로 만든 예약은 비어 있다.
 - 숙소 관리자 한 명은 숙소 하나를 관리한다. 운영자는 `property_id`가 비어 있다.
 - 최초 운영자 계정은 앱이 시작할 때 환경 변수로 만든다. ([기록](records/11-design-initial-operator.md))
 - 숙소와 숙소 관리자 계정은 운영자가 API로 만든다. ([기록](records/13-design-property-onboarding.md))
@@ -64,9 +68,10 @@
 | `property` | `id` | | |
 | `room_type` | `id` | | `property_id` |
 | `room_stock` | `room_type_id`, `stay_date` | | `room_type_id` |
-| `booking` | `id` | `booking_number` | `property_id`, `room_type_id` |
+| `booking` | `id` | `booking_number` | `property_id`, `room_type_id`, `customer_id` |
 | `payment` | `id` | | `booking_id` |
 | `admin_user` | `id` | `login_id` | `property_id` |
+| `customer` | `id` | `login_id` | |
 
 - MySQL InnoDB는 외래키 컬럼에 쓸 인덱스가 없으면 자동으로 만든다. `room_stock.room_type_id`는 기본키의 첫 컬럼이라 따로 만들지 않는다.
 - 일부러 두지 않은 인덱스: 예약 검색용(기간, 상태), 만료 대상 조회용(상태, 만료 시각). 기준 측정 뒤에 정한다.
@@ -81,17 +86,21 @@
 | 숙소 관리자 계정 생성 | `POST /admin/property-managers` | 운영자 |
 | F1 | `POST /admin/properties/{id}/room-types`, `PUT /admin/room-types/{id}` | 관리자 |
 | F2 | `PUT /admin/room-types/{id}/stocks` | 숙소 관리자 |
-| F3 | `POST /api/bookings` | 예약 API |
-| F4 | `POST /api/bookings/{bookingNumber}/payments` | 예약 API |
+| 사용자 로그인 | `POST /api/login` | 사용자 |
+| 예약 가능한 객실 조회 | `GET /api/room-types` | 사용자, 예약 API |
+| 내 예약 목록 | `GET /api/bookings` | 사용자 |
+| F3 | `POST /api/bookings` | 사용자, 예약 API |
+| F4 | `POST /api/bookings/{bookingNumber}/payments` | 사용자, 예약 API |
 | F5 | 없음 (스케줄러) | 시스템 |
-| F6 | `POST /api/bookings/{bookingNumber}/cancel`, `POST /admin/bookings/{bookingNumber}/cancel` | 예약 API, 관리자 |
+| F6 | `POST /api/bookings/{bookingNumber}/cancel`, `POST /admin/bookings/{bookingNumber}/cancel` | 사용자, 예약 API, 관리자 |
 | F7 | `GET /admin/bookings` | 관리자 |
 | F8 | `GET /admin/bookings/download` | 관리자 |
 
 인증과 권한
 
 - `/admin/**`: JWT 접근 토큰. 만료 30분, 재발급 토큰은 두지 않는다.
-- `/api/**`: 고정 API 키.
+- `/api/**`: 사용자 JWT 또는 고정 API 키. 사용자는 본인 예약만 다룬다.
+- `/screen/**`: 점검 화면 파일. 읽기(`GET`)만 인증 없이 연다.
 - 숙소 관리자의 요청은 대상이 자기 숙소인지 서버에서 매번 확인한다. ([기록](records/13-design-own-property-check.md)) 역할과 담당 숙소는 토큰에 담지 않고 요청마다 DB에서 읽는다. ([기록](records/11-design-admin-lookup.md))
 - JWT 서명 키와 API 키는 환경 변수로 넣고 저장소에 올리지 않는다. 비밀번호는 해시로 저장한다.
 
