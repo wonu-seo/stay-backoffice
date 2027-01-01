@@ -15,4 +15,13 @@ public interface RoomStockMapper {
 	boolean existsNegativeRemaining(@Param("roomTypeId") long roomTypeId, @Param("startDate") LocalDate startDate,
 			@Param("endDate") LocalDate endDate);
 
+	List<RoomStock> findByStayPeriod(@Param("roomTypeId") long roomTypeId, @Param("checkIn") LocalDate checkIn,
+			@Param("checkOut") LocalDate checkOut);
+
+	void updateRemainingQuantity(@Param("roomTypeId") long roomTypeId, @Param("stayDate") LocalDate stayDate,
+			@Param("remainingQuantity") int remainingQuantity);
+
+	void increaseRemainingQuantity(@Param("roomTypeId") long roomTypeId, @Param("checkIn") LocalDate checkIn,
+			@Param("checkOut") LocalDate checkOut);
+
 }

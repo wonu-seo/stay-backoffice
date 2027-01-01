@@ -24,4 +24,28 @@
         )
     </select>
 
+    <select id="findByStayPeriod" resultType="com.staybackoffice.property.RoomStock">
+        SELECT stay_date, remaining_quantity
+        FROM room_stock
+        WHERE room_type_id = #{roomTypeId}
+          AND stay_date &gt;= #{checkIn}
+          AND stay_date &lt; #{checkOut}
+        ORDER BY stay_date
+    </select>
+
+    <update id="updateRemainingQuantity">
+        UPDATE room_stock
+        SET remaining_quantity = #{remainingQuantity}
+        WHERE room_type_id = #{roomTypeId}
+          AND stay_date = #{stayDate}
+    </update>
+
+    <update id="increaseRemainingQuantity">
+        UPDATE room_stock
+        SET remaining_quantity = remaining_quantity + 1
+        WHERE room_type_id = #{roomTypeId}
+          AND stay_date &gt;= #{checkIn}
+          AND stay_date &lt; #{checkOut}
+    </update>
+
 </mapper>

@@ -2,6 +2,7 @@ package com.staybackoffice.property;
 
 import java.time.Clock;
 import java.time.LocalDate;
+import java.time.temporal.ChronoUnit;
 import java.util.List;
 
 import com.staybackoffice.auth.AdminPrincipal;
@@ -36,6 +37,24 @@ public class RoomStockService {
 		if (roomStockMapper.existsNegativeRemaining(roomTypeId, startDate, endDate)) {
 			throw new ConflictException("total quantity is less than booked quantity");
 		}
+	}
+
+	@Transactional
+	public void deduct(long roomTypeId, LocalDate checkIn, LocalDate checkOut) {
+		List<RoomStock> stocks = roomStockMapper.findByStayPeriod(roomTypeId, checkIn, checkOut);
+		if (stocks.size() != ChronoUnit.DAYS.between(checkIn, checkOut)
+				|| stocks.stream().anyMatch(stock -> stock.getRemainingQuantity() <= 0)) {
+			throw new ConflictException("not enough room stock");
+		}
+		for (RoomStock stock : stocks) {
+			roomStockMapper.updateRemainingQuantity(roomTypeId, stock.getStayDate(),
+					stock.getRemainingQuantity() - 1);
+		}
+	}
+
+	@Transactional
+	public void restore(long roomTypeId, LocalDate checkIn, LocalDate checkOut) {
+		roomStockMapper.increaseRemainingQuantity(roomTypeId, checkIn, checkOut);
 	}
 
 	private void requireValidPeriod(LocalDate startDate, LocalDate endDate) {
