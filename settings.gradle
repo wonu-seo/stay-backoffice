@@ -1,1 +1,3 @@
 rootProject.name = 'staybackoffice'
+
+include 'mock-payment'
