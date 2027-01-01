@@ -9,6 +9,19 @@ public record AdminPrincipal(long id, String loginId, AdminRole role, Long prope
 				adminUser.getPropertyId());
 	}
 
+	public Long restrictToAccessible(Long requestedPropertyId) {
+		if (role == AdminRole.OPERATOR) {
+			return requestedPropertyId;
+		}
+		if (propertyId == null) {
+			throw new AccessDeniedException("no property assigned");
+		}
+		if (requestedPropertyId != null) {
+			requireAccessTo(requestedPropertyId);
+		}
+		return propertyId;
+	}
+
 	public void requireAccessTo(long targetPropertyId) {
 		boolean allowed = switch (role) {
 			case OPERATOR -> true;

@@ -25,6 +25,40 @@
         ORDER BY id
     </select>
 
+    <sql id="searchCondition">
+        <where>
+            <if test="condition.propertyId != null">AND b.property_id = #{condition.propertyId}</if>
+            <if test="condition.checkInFrom != null">AND b.check_in &gt;= #{condition.checkInFrom}</if>
+            <if test="condition.checkInTo != null">AND b.check_in &lt;= #{condition.checkInTo}</if>
+            <if test="condition.status != null">AND b.status = #{condition.status}</if>
+        </where>
+    </sql>
+
+    <sql id="selectListItem">
+        SELECT b.booking_number, b.property_id, p.name AS property_name, b.room_type_id, rt.name AS room_type_name,
+               b.guest_name, b.check_in, b.check_out, b.status, b.amount, b.created_at
+        FROM booking b
+        JOIN property p ON p.id = b.property_id
+        JOIN room_type rt ON rt.id = b.room_type_id
+        <include refid="searchCondition"/>
+        ORDER BY b.id DESC
+    </sql>
+
+    <select id="countByCondition" resultType="long">
+        SELECT COUNT(*)
+        FROM booking b
+        <include refid="searchCondition"/>
+    </select>
+
+    <select id="findPageByCondition" resultType="com.staybackoffice.booking.BookingListItem">
+        <include refid="selectListItem"/>
+        LIMIT #{limit} OFFSET #{offset}
+    </select>
+
+    <select id="findAllByCondition" resultType="com.staybackoffice.booking.BookingListItem">
+        <include refid="selectListItem"/>
+    </select>
+
     <update id="updateStatus">
         UPDATE booking
         SET status = #{status}
