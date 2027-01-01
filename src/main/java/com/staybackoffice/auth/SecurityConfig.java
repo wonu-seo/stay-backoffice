@@ -14,6 +14,7 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.annotation.Order;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
@@ -46,7 +47,13 @@ public class SecurityConfig {
 	@Order(2)
 	SecurityFilterChain adminChain(HttpSecurity http, AdminAuthenticationConverter converter) {
 		return stateless(http).securityMatcher("/admin/**")
-			.authorizeHttpRequests(requests -> requests.anyRequest().authenticated())
+			.authorizeHttpRequests(requests -> requests
+				.requestMatchers(HttpMethod.POST, "/admin/properties", "/admin/property-managers")
+				.hasRole(AdminRole.OPERATOR.name())
+				.requestMatchers(HttpMethod.PUT, "/admin/room-types/*/stocks")
+				.hasRole(AdminRole.PROPERTY_MANAGER.name())
+				.anyRequest()
+				.authenticated())
 			.oauth2ResourceServer(server -> server.jwt(jwt -> jwt.jwtAuthenticationConverter(converter)))
 			.build();
 	}

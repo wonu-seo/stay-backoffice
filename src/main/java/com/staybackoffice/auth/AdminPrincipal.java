@@ -1,10 +1,22 @@
 package com.staybackoffice.auth;
 
+import org.springframework.security.access.AccessDeniedException;
+
 public record AdminPrincipal(long id, String loginId, AdminRole role, Long propertyId) {
 
 	static AdminPrincipal from(AdminUser adminUser) {
 		return new AdminPrincipal(adminUser.getId(), adminUser.getLoginId(), adminUser.getRole(),
 				adminUser.getPropertyId());
+	}
+
+	public void requireAccessTo(long targetPropertyId) {
+		boolean allowed = switch (role) {
+			case OPERATOR -> true;
+			case PROPERTY_MANAGER -> propertyId != null && propertyId == targetPropertyId;
+		};
+		if (!allowed) {
+			throw new AccessDeniedException("no access to property");
+		}
 	}
 
 }

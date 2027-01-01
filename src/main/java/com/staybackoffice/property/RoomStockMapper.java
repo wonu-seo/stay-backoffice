@@ -1,0 +1,18 @@
+package com.staybackoffice.property;
+
+import java.time.LocalDate;
+import java.util.List;
+
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+@Mapper
+public interface RoomStockMapper {
+
+	void upsertTotalQuantity(@Param("roomTypeId") long roomTypeId, @Param("stayDates") List<LocalDate> stayDates,
+			@Param("totalQuantity") int totalQuantity);
+
+	boolean existsNegativeRemaining(@Param("roomTypeId") long roomTypeId, @Param("startDate") LocalDate startDate,
+			@Param("endDate") LocalDate endDate);
+
+}

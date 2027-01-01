@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.staybackoffice.property.RoomTypeMapper">
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO room_type (property_id, name, price, created_at)
+        VALUES (#{propertyId}, #{name}, #{price}, #{createdAt})
+    </insert>
+
+    <select id="findById" resultType="com.staybackoffice.property.RoomType">
+        SELECT id, property_id, name, price, created_at
+        FROM room_type
+        WHERE id = #{id}
+    </select>
+
+    <update id="update">
+        UPDATE room_type
+        SET name = #{name}, price = #{price}
+        WHERE id = #{id}
+    </update>
+
+</mapper>
