@@ -41,7 +41,7 @@ public class InitialCustomerCreator implements ApplicationRunner {
 			customerMapper.insert(new Customer(loginId, passwordEncoder.encode(password)));
 			log.info("Initial customer created");
 		}
-		catch (DuplicateKeyException e) {
+		catch (DuplicateKeyException _) {
 			log.info("Initial customer already created by another instance");
 		}
 	}
