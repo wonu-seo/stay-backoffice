@@ -30,3 +30,6 @@ auth:
 
 booking:
   expiry-cron: "0 * * * * *"
+
+payment:
+  base-url: ${PAYMENT_BASE_URL:http://127.0.0.1:8081}
