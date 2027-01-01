@@ -19,6 +19,7 @@ import com.staybackoffice.auth.AccessTokenIssuer;
 import com.staybackoffice.auth.AdminRole;
 import com.staybackoffice.auth.AdminUser;
 import com.staybackoffice.auth.AdminUserMapper;
+import com.staybackoffice.auth.ApiCaller;
 import com.staybackoffice.payment.Payment;
 import com.staybackoffice.payment.PaymentGateway;
 import com.staybackoffice.payment.PaymentGatewayException;
@@ -100,7 +101,7 @@ class BookingPaymentTest {
 		roomTypeMapper.insert(roomType);
 		roomTypeId = roomType.getId();
 		roomStockMapper.upsertTotalQuantity(roomTypeId, today.datesUntil(today.plusDays(3)).toList(), 5);
-		booking = bookingService.create(roomTypeId, "홍길동", today, today.plusDays(2));
+		booking = bookingService.create(ApiCaller.system(), roomTypeId, "홍길동", today, today.plusDays(2));
 		when(paymentGateway.approve(any(), anyLong())).thenReturn(TRANSACTION_ID);
 	}
 
@@ -277,6 +278,6 @@ class BookingPaymentTest {
 	private String insertAdmin(String loginId, AdminRole role, Long propertyId) {
 		AdminUser admin = new AdminUser(PREFIX + loginId, "unused", role, propertyId);
 		adminUserMapper.insert(admin);
-		return accessTokenIssuer.issue(admin.getId()).accessToken();
+		return accessTokenIssuer.issueForAdmin(admin.getId()).accessToken();
 	}
 }

@@ -75,7 +75,7 @@ class InitialOperatorCreatorTest {
 
 	private InitialOperatorCreator creator(String loginId, String password) {
 		return new InitialOperatorCreator(adminUserMapper, passwordEncoder,
-				new AuthProperties("x".repeat(32), "api-key", loginId, password));
+				new AuthProperties("x".repeat(32), "api-key", loginId, password, null, null));
 	}
 
 }

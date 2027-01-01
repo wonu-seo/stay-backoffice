@@ -33,6 +33,25 @@
         ORDER BY stay_date
     </select>
 
+    <select id="findAvailable" resultType="com.staybackoffice.property.AvailableRoomType">
+        SELECT rt.id AS room_type_id, p.name AS property_name, rt.name AS room_type_name, rt.price,
+               s.remaining_quantity
+        FROM (
+            SELECT room_type_id, MIN(remaining_quantity) AS remaining_quantity
+            FROM room_stock
+            WHERE stay_date &gt;= #{checkIn}
+              AND stay_date &lt; #{checkOut}
+              AND remaining_quantity &gt; 0
+            GROUP BY room_type_id
+            HAVING COUNT(*) = #{nights}
+            ORDER BY room_type_id DESC
+            LIMIT #{limit}
+        ) s
+        JOIN room_type rt ON rt.id = s.room_type_id
+        JOIN property p ON p.id = rt.property_id
+        ORDER BY rt.id DESC
+    </select>
+
     <update id="updateRemainingQuantity">
         UPDATE room_stock
         SET remaining_quantity = #{remainingQuantity}

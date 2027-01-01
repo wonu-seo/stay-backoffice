@@ -38,7 +38,7 @@ public class SecurityConfig {
 	@Bean
 	@Order(1)
 	SecurityFilterChain publicChain(HttpSecurity http) {
-		return stateless(http).securityMatcher("/admin/login", "/actuator/health")
+		return stateless(http).securityMatcher("/admin/login", "/api/login", "/actuator/health")
 			.authorizeHttpRequests(requests -> requests.anyRequest().permitAll())
 			.build();
 	}
@@ -60,9 +60,14 @@ public class SecurityConfig {
 
 	@Bean
 	@Order(3)
-	SecurityFilterChain apiChain(HttpSecurity http, AuthProperties properties) {
+	SecurityFilterChain apiChain(HttpSecurity http, AuthProperties properties,
+			CustomerAuthenticationConverter converter) {
 		return stateless(http).securityMatcher("/api/**")
-			.authorizeHttpRequests(requests -> requests.anyRequest().authenticated())
+			.authorizeHttpRequests(requests -> requests.requestMatchers(HttpMethod.GET, "/api/bookings")
+				.hasRole(CustomerAuthenticationConverter.ROLE)
+				.anyRequest()
+				.authenticated())
+			.oauth2ResourceServer(server -> server.jwt(jwt -> jwt.jwtAuthenticationConverter(converter)))
 			.addFilterBefore(new ApiKeyFilter(properties.apiKey()), AuthorizationFilter.class)
 			.exceptionHandling(handling -> handling
 				.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
@@ -74,6 +79,8 @@ public class SecurityConfig {
 	SecurityFilterChain fallbackChain(HttpSecurity http) {
 		return stateless(http)
 			.authorizeHttpRequests(requests -> requests.dispatcherTypeMatchers(DispatcherType.ERROR)
+				.permitAll()
+				.requestMatchers(HttpMethod.GET, "/screen/**")
 				.permitAll()
 				.anyRequest()
 				.denyAll())

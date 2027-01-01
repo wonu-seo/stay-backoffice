@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>관리자 점검</title>
+	<link rel="stylesheet" href="screen.css">
+	<script type="module" src="admin.js"></script>
+</head>
+<body>
+<nav><a href="booking.html">사용자 예약</a><a href="admin.html" aria-current="page">관리자</a></nav>
+<h1>관리자 점검</h1>
+
+<section>
+	<h2>로그인</h2>
+	<form id="login-form">
+		<label>아이디<input name="loginId" autocomplete="username" required></label>
+		<label>비밀번호<input name="password" id="password" type="password" autocomplete="current-password" required></label>
+		<button type="submit">로그인</button>
+		<button type="button" id="logout">로그아웃</button>
+		<span id="login-state"></span>
+	</form>
+</section>
+
+<div class="grid">
+	<section>
+		<h2>숙소</h2>
+		<form id="property-create-form">
+			<label>이름<input name="name" maxlength="100" required></label>
+			<button type="submit">등록 (운영자)</button>
+		</form>
+		<form id="property-update-form">
+			<label>숙소 번호<input name="id" data-fill="propertyId" type="number" min="1" required></label>
+			<label>새 이름<input name="name" maxlength="100" required></label>
+			<button type="submit">수정</button>
+		</form>
+	</section>
+
+	<section>
+		<h2>숙소 관리자 계정</h2>
+		<form id="manager-form">
+			<label>숙소 번호<input name="propertyId" data-fill="propertyId" type="number" min="1" required></label>
+			<label>아이디<input name="loginId" maxlength="50" autocomplete="off" required></label>
+			<label>비밀번호 (8~72자)<input name="password" type="password" autocomplete="new-password" required></label>
+			<button type="submit">생성 (운영자)</button>
+		</form>
+	</section>
+
+	<section>
+		<h2>객실 타입</h2>
+		<form id="room-type-create-form">
+			<label>숙소 번호<input name="propertyId" data-fill="propertyId" type="number" min="1" required></label>
+			<label>이름<input name="name" maxlength="100" required></label>
+			<label>1박 가격<input name="price" type="number" value="100000" required></label>
+			<button type="submit">등록</button>
+		</form>
+		<form id="room-type-update-form">
+			<label>객실 타입 번호<input name="id" data-fill="roomTypeId" type="number" min="1" required></label>
+			<label>새 이름<input name="name" maxlength="100" required></label>
+			<label>새 1박 가격<input name="price" type="number" value="100000" required></label>
+			<button type="submit">수정</button>
+		</form>
+	</section>
+
+	<section>
+		<h2>재고</h2>
+		<form id="stock-form">
+			<label>객실 타입 번호<input name="roomTypeId" data-fill="roomTypeId" type="number" min="1" required></label>
+			<label>시작일<input name="startDate" id="stock-start" type="date" required></label>
+			<label>종료일<input name="endDate" id="stock-end" type="date" required></label>
+			<label>판매 수량<input name="totalQuantity" type="number" value="5" required></label>
+			<button type="submit">설정 (숙소 관리자)</button>
+		</form>
+	</section>
+</div>
+
+<section>
+	<h2>예약 검색</h2>
+	<form id="search-form">
+		<label>숙소 번호<input name="propertyId" type="number" min="1"></label>
+		<label>체크인 시작<input name="checkInFrom" type="date"></label>
+		<label>체크인 종료<input name="checkInTo" type="date"></label>
+		<label>상태
+			<select name="status">
+				<option value="">전체</option>
+				<option value="PENDING">결제 대기</option>
+				<option value="CONFIRMED">확정</option>
+				<option value="CANCELED">취소</option>
+				<option value="EXPIRED">만료</option>
+			</select>
+		</label>
+		<button type="submit" value="search">검색</button>
+		<button type="submit" value="download">엑셀 다운로드</button>
+	</form>
+	<div class="scroll">
+		<table>
+			<thead><tr><th>예약 번호</th><th>상태</th><th>숙소</th><th>객실 타입</th><th>예약자</th><th>체크인</th><th>체크아웃</th><th>금액</th><th>예약한 시각</th><th></th></tr></thead>
+			<tbody id="bookings"></tbody>
+		</table>
+	</div>
+	<div class="pager">
+		<button type="button" id="previous" disabled>이전</button>
+		<span id="page-state"></span>
+		<button type="button" id="next" disabled>다음</button>
+	</div>
+</section>
+
+<section>
+	<h2>응답</h2>
+	<ul id="log" aria-live="polite"></ul>
+</section>
+</body>
+</html>

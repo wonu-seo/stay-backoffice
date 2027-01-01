@@ -4,6 +4,7 @@ import java.time.Clock;
 import java.time.LocalDateTime;
 
 import com.staybackoffice.auth.AdminPrincipal;
+import com.staybackoffice.auth.ApiCaller;
 import com.staybackoffice.common.ConflictException;
 import com.staybackoffice.common.NotFoundException;
 import com.staybackoffice.payment.PaymentService;
@@ -29,8 +30,9 @@ public class BookingPaymentService {
 	}
 
 	@Transactional
-	public void pay(String bookingNumber) {
+	public void pay(ApiCaller caller, String bookingNumber) {
 		Booking booking = getBooking(bookingNumber);
+		caller.requireAccessTo(booking.getCustomerId());
 		if (booking.getStatus() != BookingStatus.PENDING
 				|| !booking.getExpiresAt().isAfter(LocalDateTime.now(clock))) {
 			throw new ConflictException("booking is not payable");
@@ -40,8 +42,10 @@ public class BookingPaymentService {
 	}
 
 	@Transactional
-	public void cancel(String bookingNumber) {
-		cancel(getBooking(bookingNumber));
+	public void cancel(ApiCaller caller, String bookingNumber) {
+		Booking booking = getBooking(bookingNumber);
+		caller.requireAccessTo(booking.getCustomerId());
+		cancel(booking);
 	}
 
 	@Transactional

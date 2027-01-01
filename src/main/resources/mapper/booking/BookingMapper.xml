@@ -3,18 +3,29 @@
 <mapper namespace="com.staybackoffice.booking.BookingMapper">
 
     <sql id="columns">
-        id, booking_number, property_id, room_type_id, guest_name, check_in, check_out, status, amount, expires_at, created_at
+        id, booking_number, customer_id, property_id, room_type_id, guest_name, check_in, check_out, status, amount, expires_at, created_at
     </sql>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO booking (booking_number, property_id, room_type_id, guest_name, check_in, check_out, status, amount, expires_at, created_at)
-        VALUES (#{bookingNumber}, #{propertyId}, #{roomTypeId}, #{guestName}, #{checkIn}, #{checkOut}, #{status}, #{amount}, #{expiresAt}, #{createdAt})
+        INSERT INTO booking (booking_number, customer_id, property_id, room_type_id, guest_name, check_in, check_out, status, amount, expires_at, created_at)
+        VALUES (#{bookingNumber}, #{customerId}, #{propertyId}, #{roomTypeId}, #{guestName}, #{checkIn}, #{checkOut}, #{status}, #{amount}, #{expiresAt}, #{createdAt})
     </insert>
 
     <select id="findByBookingNumber" resultType="com.staybackoffice.booking.Booking">
         SELECT <include refid="columns"/>
         FROM booking
         WHERE booking_number = #{bookingNumber}
+    </select>
+
+    <select id="findByCustomerId" resultType="com.staybackoffice.booking.CustomerBooking">
+        SELECT b.booking_number, p.name AS property_name, rt.name AS room_type_name, b.guest_name,
+               b.check_in, b.check_out, b.status, b.amount, b.expires_at
+        FROM booking b
+        JOIN property p ON p.id = b.property_id
+        JOIN room_type rt ON rt.id = b.room_type_id
+        WHERE b.customer_id = #{customerId}
+        ORDER BY b.id DESC
+        LIMIT #{limit}
     </select>
 
     <select id="findPendingExpiredAt" resultType="com.staybackoffice.booking.Booking">
