@@ -14,8 +14,13 @@ public class LoginController {
 	}
 
 	@PostMapping("/admin/login")
-	public LoginResponse login(@RequestBody LoginRequest request) {
-		return loginService.login(request.loginId(), request.password());
+	public LoginResponse loginAdmin(@RequestBody LoginRequest request) {
+		return loginService.loginAdmin(request.loginId(), request.password());
+	}
+
+	@PostMapping("/api/login")
+	public LoginResponse loginCustomer(@RequestBody LoginRequest request) {
+		return loginService.loginCustomer(request.loginId(), request.password());
 	}
 
 }

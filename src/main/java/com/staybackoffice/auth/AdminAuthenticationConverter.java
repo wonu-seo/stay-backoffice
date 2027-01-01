@@ -23,6 +23,7 @@ public class AdminAuthenticationConverter implements Converter<@NonNull Jwt, @No
 
 	@Override
 	public @NonNull AbstractAuthenticationToken convert(@NonNull Jwt jwt) {
+		TokenAudience.ADMIN.requireIn(jwt);
 		AdminPrincipal principal = Optional.ofNullable(jwt.getSubject())
 			.map(Long::parseLong)
 			.flatMap(adminUserMapper::findById)

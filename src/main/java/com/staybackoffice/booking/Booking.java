@@ -7,6 +7,7 @@ public class Booking {
 
 	private Long id;
 	private String bookingNumber;
+	private Long customerId;
 	private Long propertyId;
 	private Long roomTypeId;
 	private String guestName;
@@ -20,9 +21,10 @@ public class Booking {
 	private Booking() {
 	}
 
-	public Booking(String bookingNumber, long propertyId, long roomTypeId, String guestName, LocalDate checkIn,
-			LocalDate checkOut, long amount, LocalDateTime expiresAt, LocalDateTime createdAt) {
+	public Booking(String bookingNumber, Long customerId, long propertyId, long roomTypeId, String guestName,
+			LocalDate checkIn, LocalDate checkOut, long amount, LocalDateTime expiresAt, LocalDateTime createdAt) {
 		this.bookingNumber = bookingNumber;
+		this.customerId = customerId;
 		this.propertyId = propertyId;
 		this.roomTypeId = roomTypeId;
 		this.guestName = guestName;
@@ -40,6 +42,10 @@ public class Booking {
 
 	public String getBookingNumber() {
 		return bookingNumber;
+	}
+
+	public Long getCustomerId() {
+		return customerId;
 	}
 
 	public Long getPropertyId() {

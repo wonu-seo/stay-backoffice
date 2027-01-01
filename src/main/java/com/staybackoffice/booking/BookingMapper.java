@@ -14,6 +14,8 @@ public interface BookingMapper {
 
 	Optional<Booking> findByBookingNumber(String bookingNumber);
 
+	List<CustomerBooking> findByCustomerId(@Param("customerId") long customerId, @Param("limit") int limit);
+
 	List<Booking> findPendingExpiredAt(LocalDateTime now);
 
 	long countByCondition(@Param("condition") BookingSearchCondition condition);

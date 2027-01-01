@@ -39,6 +39,10 @@ public class RoomStockService {
 		}
 	}
 
+	public List<AvailableRoomType> findAvailable(LocalDate checkIn, LocalDate checkOut, int limit) {
+		return roomStockMapper.findAvailable(checkIn, checkOut, ChronoUnit.DAYS.between(checkIn, checkOut), limit);
+	}
+
 	@Transactional
 	public void deduct(long roomTypeId, LocalDate checkIn, LocalDate checkOut) {
 		List<RoomStock> stocks = roomStockMapper.findByStayPeriod(roomTypeId, checkIn, checkOut);
